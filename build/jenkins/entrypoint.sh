@@ -14,6 +14,10 @@ DEV='dodo-dev-flag-not-a-real-secret-0000'
 SRC_FLAG='/run/lab/secrets/flag'
 SECRETS_DIR="${SECRETS:-/run/lab/casc_secrets}"
 
+# admin's password: random, once per container (kept across restarts so a running Jenkins still
+# matches it), never shown. The player is alice; nothing in the lab signs in as admin.
+ADMIN_PASSWORD="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)"
+
 stage() {  # $1 = destination directory
   mkdir -p "$1"
   if [ -s "$SRC_FLAG" ]; then
@@ -22,6 +26,10 @@ stage() {  # $1 = destination directory
     printf '%s' "$DEV" > "$1/flag"
   fi
   chmod 0400 "$1/flag"
+  if [ ! -s "$1/admin_password" ]; then
+    printf '%s' "$ADMIN_PASSWORD" > "$1/admin_password"
+    chmod 0400 "$1/admin_password"
+  fi
 }
 
 stage "$SECRETS_DIR"

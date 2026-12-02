@@ -31,14 +31,14 @@
         {
           "key": "dodo-gate",
           "title": "Find the deploy gate",
-          "prompt": "Sign in to Jenkins and open the wonderland-dodo job: its configuration shows the pipeline, and a build's console shows each stage. Which Checkov check ID does the scan stage run?",
+          "prompt": "Sign in to Jenkins and open the wonderland-dodo job. A build's console output shows each stage and the commands it ran (start one with Build Now if there's none yet). Which Checkov check ID does the scan stage run?",
           "check": {
             "answer": [
               "CKV_AWS_20"
             ]
           },
           "hints": [
-            "Open the job, then Configure: the pipeline script is inline. Look at the Security Scan stage's command."
+            "Open the job's last build, then Console Output: the Security Scan stage prints the checkov command it runs."
           ]
         },
         {

@@ -3,10 +3,9 @@
 | Service | Username | Password |
 | --- | --- | --- |
 | Gitea | `alice` | `alice` |
-| Jenkins | `admin` | `admin` |
+| Jenkins | `alice` | `alice` |
 
-Each service has its own accounts: `alice` doesn't exist in Jenkins. Their addresses are on the
-lab page once it's running (the `gitea` and `jenkins` machines).
+Their addresses are on the lab page once it's running (the `gitea` and `jenkins` machines).
 
 Clone the repository with your Gitea account:
 

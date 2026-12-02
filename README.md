@@ -19,7 +19,7 @@ Two machines, the minimum a gated-deploy attack needs:
 
 | Machine | What |
 |---|---|
-| `jenkins` | Jenkins controller, configured by Configuration-as-Code. A Job DSL seed creates the `wonderland-dodo` pipeline — **defined in Jenkins, not read from the repo** — which polls the dodo repo over git (about every minute), runs Checkov as a deploy gate, and (past the gate) deploys and prints the Global-scope `flag` credential only if a public bucket was deployed. Checkov 3.3.29 and `git`/`curl` are installed; builds run on the controller's own executor. |
+| `jenkins` | Jenkins controller, configured by Configuration-as-Code. A Job DSL seed creates the `wonderland-dodo` pipeline — **defined in Jenkins, not read from the repo** — which polls the dodo repo over git (about every minute), runs Checkov as a deploy gate, and (past the gate) deploys and prints the Global-scope `flag` credential only if a public bucket was deployed. Checkov 3.3.29 and `git`/`curl` are installed; builds run on the controller's own executor. The player signs in as `alice` (read the jobs and their consoles, start a build); `admin`'s password is random per start. |
 | `gitea` | Gitea git host. The setup job provisions the `Wonderland` org, the private `dodo` repo, the attacker `alice` (write) and the poller `jenkins` (read), then pushes the sample Terraform project. |
 
 No GitLab, CTFd, LocalStack or SSH agents — only what this one vulnerability needs. The web ports
