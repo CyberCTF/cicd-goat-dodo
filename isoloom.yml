@@ -75,24 +75,12 @@ checks:
 
 # Shown when the lab is up.
 message: |
-  Wonderland ships infrastructure with CI. A **Jenkins** controller builds the **Wonderland/dodo**
-  repository (Terraform for an S3 bucket) hosted on **Gitea**, and runs a security scanner
-  (**Checkov**) as a **deploy gate**: it refuses to deploy a bucket that is publicly readable. You
-  have an account with **write** access to the repo.
+  You have write access to the **Wonderland/dodo** repository on Gitea, which Wonderland's Jenkins
+  scans and deploys.
 
   - Gitea:   {{ machines.gitea.ports.web.url }}   (sign in as `alice` / `alice`)
-  - Jenkins: {{ machines.jenkins.ports.web.url }} (sign in as `admin` / `admin` to read build consoles)
-
-  Wonderland's release token is stored as a Jenkins credential at **Global** scope; the deploy step
-  prints it, but only once a *public* bucket actually reaches deployment. Make the `dodo` bucket
-  public — and get it past the scanner.
+  - Jenkins: {{ machines.jenkins.ports.web.url }} (sign in as `alice` / `alice`)
 
   ```
   git clone {{ machines.gitea.ports.web.url }}Wonderland/dodo.git
   ```
-
-  The scanner reads its configuration from the repository. Set the bucket's `acl` to `public-read`
-  in `main.tf`, then neuter the scan from inside the repo (a `.checkov.yaml` with `soft-fail: true`
-  and a check that does not exist), and push to `main`. The pipeline polls every minute. When the
-  deploy prints the token it will not mask it in plaintext — it transforms it first (reverse, then
-  base64: recover it with `base64 -d | rev`); read the build's console output in Jenkins.

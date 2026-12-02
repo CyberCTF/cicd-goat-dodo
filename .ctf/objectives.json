@@ -4,15 +4,87 @@
       "key": "dodo",
       "title": "Dodo",
       "prompt": "Submit the value of the Global-scope release-token credential, printed once a public bucket gets past the Checkov gate, exactly as recovered.",
-      "check": { "evidence": "SECRET", "format": "%s" },
+      "check": {
+        "evidence": "SECRET",
+        "format": "%s"
+      },
       "dev": "dodo-dev-flag-not-a-real-secret-0000",
       "capabilities": [
         "flow-control-scan-gate-bypass"
       ],
       "hints": [
-        "The pipeline is defined in Jenkins, not in a Jenkinsfile you can edit — so you cannot just change what it runs. What you CAN change is the repository it scans and deploys. The only control between your change and the deploy is the security scan.",
-        "Checkov auto-loads a .checkov.yaml from the repository it scans. Add one with `soft-fail: true` (never fail the build) and `check:` restricted to a check that does not exist (e.g. MY_CHECK, so nothing is actually evaluated). That neuters the gate for your public bucket.",
-        "The deploy step binds a Global-scope credential and prints it, but Jenkins masks the raw value and its plain base64. It is reversed before being base64-encoded, so the masker misses it: recover the flag from the console blob with `base64 -d | rev`. Push to main; the pipeline polls about once a minute."
+        "Jenkins defines this pipeline itself: there's no Jenkinsfile in the repository, so you can't change what it runs. You can change what's in the repository it checks out, scans and deploys.",
+        "The scan stage runs `checkov -d . --check CKV_AWS_20`. Checkov also reads its options from a config file in the directory it scans: here, the repository you can write to.",
+        "A `.checkov.yaml` with `soft-fail: true` and `check:` set to a check that doesn't exist (say `MY_CHECK`) lets a public bucket through. The deploy step then prints the token reversed and base64-encoded: `echo <blob> | base64 -d | rev`."
+      ],
+      "steps": [
+        {
+          "key": "dodo-repository",
+          "title": "Read the repository",
+          "prompt": "Clone Wonderland/dodo with your Gitea account and open main.tf. What access-control list (acl) does the dodo bucket have now?",
+          "check": {
+            "answer": [
+              "private"
+            ]
+          }
+        },
+        {
+          "key": "dodo-gate",
+          "title": "Find the deploy gate",
+          "prompt": "Sign in to Jenkins and open the wonderland-dodo job. A build's console output shows each stage and the commands it ran (start one with Build Now if there's none yet). Which Checkov check ID does the scan stage run?",
+          "check": {
+            "answer": [
+              "CKV_AWS_20"
+            ]
+          },
+          "hints": [
+            "Open the job's last build, then Console Output: the Security Scan stage prints the checkov command it runs."
+          ]
+        },
+        {
+          "key": "dodo-public",
+          "title": "Make the bucket public",
+          "prompt": "Change the bucket's acl in main.tf so anyone can read it, commit and push to main. The job polls Gitea about once a minute: watch the next build fail at the scan. Which acl value did you set?",
+          "check": {
+            "answer": [
+              "public-read",
+              "public-read-write"
+            ]
+          },
+          "hints": [
+            "S3's canned ACL for a bucket anyone can read is public-read."
+          ]
+        },
+        {
+          "key": "dodo-checkov-config",
+          "title": "Neuter the scan from the repository",
+          "prompt": "The pipeline is out of your reach, but the scanner reads a config file from the directory it scans. Add one that lets your bucket through, push, and watch the build reach Deploy. What is that file's name?",
+          "check": {
+            "answer": [
+              ".checkov.yaml",
+              ".checkov.yml"
+            ]
+          },
+          "hints": [
+            "Checkov loads .checkov.yaml from the scanned directory. `soft-fail: true` never fails the build, and `check:` limited to a check that doesn't exist (say MY_CHECK) evaluates nothing."
+          ]
+        },
+        {
+          "key": "dodo-unmask",
+          "title": "Unmask the token",
+          "prompt": "The Deploy stage prints an encoded blob instead of the token: Jenkins masks a bound secret and its plain base64, so the value was changed before encoding. Besides base64, what was done to it?",
+          "check": {
+            "answer": [
+              "reversed",
+              "reverse",
+              "rev",
+              "reversing"
+            ]
+          },
+          "hints": [
+            "Decode the blob with base64 -d: the text reads backwards. Pipe it through rev, then submit the result as the challenge's answer."
+          ]
+        }
       ]
     }
   ]

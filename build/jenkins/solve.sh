@@ -26,7 +26,7 @@ REPO="dodo"
 JOB="wonderland-dodo"
 
 ATTACKER="alice:alice"          # the attacker: WRITE access to the repo
-JAUTH="admin:admin"             # a Jenkins user who can read the build console
+JAUTH="alice:alice"             # the player in Jenkins: reads the build console, starts a build
 FLAG_FILE="${DODO_FLAG_FILE:-/run/lab/casc_secrets/flag}"
 DEADLINE=$(( $(date +%s) + ${DODO_DEADLINE:-360} ))
 
