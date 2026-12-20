@@ -5,6 +5,7 @@
   "description": "A Jenkins pipeline deploys the Wonderland/dodo Terraform repository from Gitea behind a Checkov scan that refuses a public S3 bucket, and the scanner reads its configuration from the repository. With write access, make the bucket public, neuter the scan from inside the repository, and recover the release token the deploy step prints (OWASP CICD-SEC-1, Insufficient Flow Control Mechanisms).",
   "category": "cicd",
   "difficulty": 2,
+  "launch_minutes": 7,
   "evidence_kind": "SECRET",
   "capabilities": [
     "flow-control-scan-gate-bypass"
